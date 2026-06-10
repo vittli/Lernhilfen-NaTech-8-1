@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NaTech 8 – Stromkreise untersuchen</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; background: #f5f5f7; color: #1d1d1f; font-size: 16px; line-height: 1.6; }
+  .container { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #6e6e73; margin-bottom: 1.5rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+  .tab { padding: 7px 16px; border: 1px solid #d2d2d7; border-radius: 20px; font-size: 14px; cursor: pointer; background: #fff; color: #6e6e73; transition: all 0.15s; -webkit-appearance: none; }
+  .tab.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: #fff; border: 1px solid #e5e5ea; border-radius: 12px; padding: 1.25rem; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6e6e73; margin-bottom: 12px; }
+  .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .formula-box { background: #f5f5f7; border-radius: 10px; padding: 14px 10px; text-align: center; }
+  .formula-main { font-size: 20px; font-weight: 600; font-family: 'Courier New', monospace; color: #1d1d1f; }
+  .formula-sub { font-size: 12px; color: #6e6e73; margin-top: 5px; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 8px 12px; font-size: 13px; font-weight: 600; color: #6e6e73; border-bottom: 1px solid #e5e5ea; }
+  td { padding: 9px 12px; border-bottom: 1px solid #f2f2f7; vertical-align: top; color: #1d1d1f; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-blue { background: #e8f0fe; color: #1a56a0; }
+  .badge-green { background: #e6f4ea; color: #1e6e36; }
+  .badge-amber { background: #fef3e2; color: #874d00; }
+  .badge-pink { background: #fce8f3; color: #7d1f5a; }
+  .hint { font-size: 13px; color: #6e6e73; background: #f5f5f7; border-radius: 8px; padding: 10px 14px; margin-top: 10px; border-left: 3px solid #d2d2d7; }
+  .zwei-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .calc-label { font-size: 13px; color: #6e6e73; margin-bottom: 5px; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .calc-input { width: 100%; padding: 9px 12px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 16px; background: #fff; color: #1d1d1f; -webkit-appearance: none; }
+  .calc-input:focus { outline: none; border-color: #0071e3; box-shadow: 0 0 0 3px rgba(0,113,227,0.15); }
+  .calc-result { background: #f5f5f7; border-radius: 10px; padding: 1.25rem; text-align: center; margin-top: 10px; }
+  .calc-result-val { font-size: 32px; font-weight: 600; font-family: 'Courier New', monospace; color: #1d1d1f; }
+  .calc-result-unit { font-size: 14px; color: #6e6e73; margin-top: 4px; }
+  select { width: 100%; padding: 9px 12px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 14px; background: #fff; color: #1d1d1f; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6e73' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  .q-card { background: #fff; border: 1px solid #e5e5ea; border-radius: 12px; padding: 1.25rem; margin-bottom: 12px; }
+  .q-text { font-size: 15px; color: #1d1d1f; margin-bottom: 14px; line-height: 1.5; font-weight: 500; }
+  .q-num { color: #6e6e73; font-weight: 400; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { padding: 10px 16px; border: 1px solid #d2d2d7; border-radius: 10px; font-size: 14px; cursor: pointer; background: #fff; color: #1d1d1f; text-align: left; transition: background 0.12s, border-color 0.12s; -webkit-appearance: none; width: 100%; }
+  .opt:hover:not(:disabled) { background: #f5f5f7; }
+  .opt.correct { background: #e6f4ea; border-color: #34a853; color: #1e6e36; font-weight: 500; }
+  .opt.wrong { background: #fce8e6; border-color: #d93025; color: #7d1f1a; }
+  .opt.reveal { background: #e6f4ea; border-color: #34a853; color: #1e6e36; }
+  .feedback { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e6f4ea; color: #1e6e36; }
+  .feedback.nok { background: #fce8e6; color: #7d1f1a; }
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 14px; color: #6e6e73; margin-bottom: 8px; }
+  .progress-num { font-weight: 600; color: #1d1d1f; }
+  .progress-bar { height: 5px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #34a853; border-radius: 3px; transition: width 0.3s ease; width: 0%; }
+  @media (max-width: 480px) {
+    .formula-grid { grid-template-columns: repeat(2, 1fr); }
+    .calc-grid, .zwei-col { grid-template-columns: 1fr; }
+    .tabs { gap: 5px; }
+    .tab { padding: 6px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Stromkreise untersuchen</h1>
+  <p class="subtitle">NaTech 8 — Repetitionsmaterial Kapitel 1</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('formeln', this)">Formeln</button>
+    <button class="tab" onclick="showTab('begriffe', this)">Begriffe</button>
+    <button class="tab" onclick="showTab('schaltungen', this)">Schaltungen</button>
+    <button class="tab" onclick="showTab('rechner', this)">Rechner</button>
+    <button class="tab" onclick="showTab('quiz', this)">Quiz</button>
+  </div>
+
+  <!-- FORMELN -->
+  <div id="formeln" class="section active">
+    <div class="card">
+      <div class="card-title">Die vier Grössen im Stromkreis</div>
+      <div class="formula-grid">
+        <div class="formula-box"><div class="formula-main">Q</div><div class="formula-sub">Ladung<br>Einheit: C</div></div>
+        <div class="formula-box"><div class="formula-main">I</div><div class="formula-sub">Stromstärke<br>Einheit: A</div></div>
+        <div class="formula-box"><div class="formula-main">U</div><div class="formula-sub">Spannung<br>Einheit: V</div></div>
+        <div class="formula-box"><div class="formula-main">R</div><div class="formula-sub">Widerstand<br>Einheit: Ω</div></div>
+        <div class="formula-box" style="grid-column: span 2;"><div class="formula-main">t</div><div class="formula-sub">Zeit<br>Einheit: s</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Wichtige Formeln</div>
+      <div class="formula-grid">
+        <div class="formula-box"><div class="formula-main">I = Q / t</div><div class="formula-sub">Stromstärke</div></div>
+        <div class="formula-box"><div class="formula-main">R = U / I</div><div class="formula-sub">Widerstand</div></div>
+        <div class="formula-box"><div class="formula-main">U = R · I</div><div class="formula-sub">Spannung</div></div>
+      </div>
+      <div class="hint">Merkhilfe Dreieck: Decke die gesuchte Grösse mit dem Finger ab — der sichtbare Teil zeigt die Formel.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Knotenregel und Maschenregel (Kirchhoff)</div>
+      <div class="zwei-col">
+        <div class="formula-box">
+          <div class="formula-main" style="font-size:15px;">Knotenregel</div>
+          <div class="formula-sub" style="margin-top:8px;"><strong>I = I₁ + I₂</strong><br><br>Einfliesende Ströme = Ausfliessende Ströme</div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-main" style="font-size:15px;">Maschenregel</div>
+          <div class="formula-sub" style="margin-top:8px;"><strong>U = U₁ + U₂ + U₃</strong><br><br>Summe der Teilspannungen = Quellenspannung</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEGRIFFE -->
+  <div id="begriffe" class="section">
+    <div class="card">
+      <div class="card-title">Fachbegriffe</div>
+      <table>
+        <thead><tr><th>Begriff</th><th>Beschreibung</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Stromkreis</strong></td><td>Geschlossener Weg für elektrischen Strom</td><td>Batterie + Kabel + Lampe</td></tr>
+          <tr><td><strong>Serieschaltung</strong></td><td>Alle Teile in einem Stromkreis; I überall gleich</td><td>Alte Lichterketten</td></tr>
+          <tr><td><strong>Parallelschaltung</strong></td><td>Jedes Teil hat eigenen Stromkreis; U überall gleich</td><td>Steckdosenleiste</td></tr>
+          <tr><td><strong>Sicherung</strong></td><td>Unterbricht Stromkreis bei Überlastung</td><td>Leitungsschutzschalter</td></tr>
+          <tr><td><strong>Kurzschluss</strong></td><td>Strom fliesst ohne Widerstand — sehr gefährlich</td><td>Pole direkt verbinden</td></tr>
+          <tr><td><strong>Multimeter</strong></td><td>Messgerät für U, I und R</td><td>Vielfachmessgerät</td></tr>
+          <tr><td><strong>Amperemeter</strong></td><td>Misst Stromstärke I — in Serie einbauen</td><td>Schaltzeichen: A im Kreis</td></tr>
+          <tr><td><strong>Voltmeter</strong></td><td>Misst Spannung U — parallel einbauen</td><td>Schaltzeichen: V im Kreis</td></tr>
+          <tr><td><strong>Elektromagnet</strong></td><td>Spule mit Strom wirkt wie ein Magnet</td><td>Türklingel, Lautsprecher</td></tr>
+          <tr><td><strong>Elektromotor</strong></td><td>Elektrische Energie → Bewegungsenergie</td><td>Haarföhn, Waschmaschine</td></tr>
+          <tr><td><strong>Generator</strong></td><td>Bewegungsenergie → elektrische Energie</td><td>Dynamo, Windkraftanlage</td></tr>
+          <tr><td><strong>Galvanisierung</strong></td><td>Chemische Wirkung: Metallschicht auftragen</td><td>Münze verkupfern</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Serien- vs. Parallelschaltung</div>
+      <table>
+        <thead><tr><th></th><th>Serieschaltung</th><th>Parallelschaltung</th></tr></thead>
+        <tbody>
+          <tr><td>Stromstärke</td><td>I überall gleich<br><small style="color:#6e6e73;">I = I₁ = I₂</small></td><td>I teilt sich auf<br><small style="color:#6e6e73;">I = I₁ + I₂</small></td></tr>
+          <tr><td>Spannung</td><td>U teilt sich auf<br><small style="color:#6e6e73;">U = U₁ + U₂</small></td><td>U überall gleich<br><small style="color:#6e6e73;">U = U₁ = U₂</small></td></tr>
+          <tr><td>Lampe raus</td><td>Alle gehen aus</td><td>Andere bleiben an</td></tr>
+          <tr><td>Helligkeit</td><td>Weniger hell bei mehr Lampen</td><td>Immer gleich hell</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCHALTUNGEN -->
+  <div id="schaltungen" class="section">
+    <div class="card">
+      <div class="card-title">Schaltplan-Symbole</div>
+      <table>
+        <thead><tr><th>Bauteil</th><th>Schaltzeichen</th><th>Einbau</th></tr></thead>
+        <tbody>
+          <tr><td>Batterie / Spannungsquelle</td><td><code>—|+  −|—</code></td><td>Antrieb der Elektronen</td></tr>
+          <tr><td>Lampe</td><td><code>⊗</code></td><td>Widerstand mit Lichtwirkung</td></tr>
+          <tr><td>Schalter (offen)</td><td><code>— / —</code></td><td>Unterbricht Stromkreis</td></tr>
+          <tr><td>Amperemeter</td><td><code>(A)</code></td><td>In Serie</td></tr>
+          <tr><td>Voltmeter</td><td><code>(V)</code></td><td>Parallel</td></tr>
+          <tr><td>Widerstand</td><td><code>—[R]—</code></td><td>Begrenzt Stromstärke</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Wirkungen des elektrischen Stroms</div>
+      <table>
+        <thead><tr><th>Wirkung</th><th>Erklärung</th><th>Geräte</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-amber">Wärme</span></td><td>Elektronen geben Energie an Draht ab → heiss</td><td>Toaster, Herdplatte, Elektrogrill</td></tr>
+          <tr><td><span class="badge badge-blue">Licht</span></td><td>Glühdraht wird so heiss, dass er leuchtet</td><td>Glühlampe, LED, Leuchtstofflampe</td></tr>
+          <tr><td><span class="badge badge-green">Magnetismus</span></td><td>Strom in Spule erzeugt Magnetfeld</td><td>Elektromagnet, Motor, Lautsprecher</td></tr>
+          <tr><td><span class="badge badge-pink">Chemie</span></td><td>Strom löst und lagert Metallionen ab</td><td>Galvanisierung, Batterie</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RECHNER -->
+  <div id="rechner" class="section">
+    <div class="card">
+      <div class="card-title">Ohmsches Gesetz — Rechner</div>
+      <p style="font-size:13px;color:#6e6e73;margin-bottom:14px;">Gib zwei bekannte Werte ein — der dritte wird berechnet.</p>
+      <div style="margin-bottom:14px;">
+        <div class="calc-label">Was möchtest du berechnen?</div>
+        <select id="calc-target" onchange="calcUpdate()">
+          <option value="R">Widerstand R (in Ω)</option>
+          <option value="U">Spannung U (in V)</option>
+          <option value="I">Stromstärke I (in A)</option>
+        </select>
+      </div>
+      <div class="calc-grid">
+        <div><div class="calc-label" id="lbl-a">Spannung U (V)</div><input type="number" id="val-a" class="calc-input" placeholder="z.B. 4.5" oninput="calcUpdate()"></div>
+        <div><div class="calc-label" id="lbl-b">Stromstärke I (A)</div><input type="number" id="val-b" class="calc-input" placeholder="z.B. 0.5" oninput="calcUpdate()"></div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-val" id="calc-val">—</div>
+        <div class="calc-result-unit" id="calc-unit">Ergebnis erscheint hier</div>
+      </div>
+      <div class="hint" id="calc-hint">Formel: R = U / I</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Stromstärke aus Ladung — I = Q / t</div>
+      <div class="calc-grid">
+        <div><div class="calc-label">Ladung Q (Coulomb)</div><input type="number" id="q-val" class="calc-input" placeholder="z.B. 30" oninput="calcI()"></div>
+        <div><div class="calc-label">Zeit t (Sekunden)</div><input type="number" id="t-val" class="calc-input" placeholder="z.B. 5" oninput="calcI()"></div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-val" id="i-result">—</div>
+        <div class="calc-result-unit">Ampere (A)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section">
+    <div class="progress-wrap">
+      <div class="progress-top"><span>Fortschritt</span><span class="progress-num"><span id="q-done">0</span> / 10</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress"></div></div>
+    </div>
+    <div id="quiz-cards"></div>
+  </div>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function calcUpdate() {
+  var target = document.getElementById('calc-target').value;
+  var a = parseFloat(document.getElementById('val-a').value);
+  var b = parseFloat(document.getElementById('val-b').value);
+  var lblA = document.getElementById('lbl-a');
+  var lblB = document.getElementById('lbl-b');
+  var hint = document.getElementById('calc-hint');
+  var resVal = document.getElementById('calc-val');
+  var resUnit = document.getElementById('calc-unit');
+  if (target === 'R') {
+    lblA.textContent = 'Spannung U (V)'; lblB.textContent = 'Stromstärke I (A)';
+    hint.textContent = 'Formel: R = U / I';
+    resVal.textContent = (!isNaN(a) && !isNaN(b) && b !== 0) ? (a/b).toFixed(2) : '—';
+    resUnit.textContent = (!isNaN(a) && !isNaN(b) && b !== 0) ? 'Ohm (Ω)' : 'Ergebnis erscheint hier';
+  } else if (target === 'U') {
+    lblA.textContent = 'Widerstand R (Ω)'; lblB.textContent = 'Stromstärke I (A)';
+    hint.textContent = 'Formel: U = R · I';
+    resVal.textContent = (!isNaN(a) && !isNaN(b)) ? (a*b).toFixed(2) : '—';
+    resUnit.textContent = (!isNaN(a) && !isNaN(b)) ? 'Volt (V)' : 'Ergebnis erscheint hier';
+  } else {
+    lblA.textContent = 'Spannung U (V)'; lblB.textContent = 'Widerstand R (Ω)';
+    hint.textContent = 'Formel: I = U / R';
+    resVal.textContent = (!isNaN(a) && !isNaN(b) && b !== 0) ? (a/b).toFixed(3) : '—';
+    resUnit.textContent = (!isNaN(a) && !isNaN(b) && b !== 0) ? 'Ampere (A)' : 'Ergebnis erscheint hier';
+  }
+}
+
+function calcI() {
+  var q = parseFloat(document.getElementById('q-val').value);
+  var t = parseFloat(document.getElementById('t-val').value);
+  document.getElementById('i-result').textContent = (!isNaN(q) && !isNaN(t) && t !== 0) ? (q/t).toFixed(3) : '—';
+}
+
+var questions = [
+  { q: 'Was ist die Einheit der elektrischen Spannung?', opts: ['Ampere (A)', 'Volt (V)', 'Ohm (Ω)', 'Coulomb (C)'], ans: 1, exp: 'Die Spannung U wird in Volt (V) gemessen. Bekannte Beispiele: Autobatterie = 12 V, Haushaltssteckdose = 230 V.' },
+  { q: 'Wie wird das Amperemeter in einen Stromkreis eingebaut?', opts: ['Parallel zur Lampe', 'In Serie (hintereinander)', 'Direkt an die Batterie', 'Es spielt keine Rolle'], ans: 1, exp: 'Das Amperemeter misst, wie viele Elektronen pro Sekunde vorbeikommen — es muss in Serie eingebaut werden.' },
+  { q: 'In einer Serieschaltung mit 3 Lampen geht eine Lampe kaputt. Was passiert?', opts: ['Nur die kaputte Lampe geht aus', 'Alle Lampen werden heller', 'Alle Lampen gehen aus', 'Die anderen Lampen werden dunkler'], ans: 2, exp: 'In der Serieschaltung gibt es nur einen Stromkreis. Ist dieser unterbrochen, fliesst kein Strom mehr — alle Lampen gehen aus.' },
+  { q: 'Was ist ein Kurzschluss?', opts: ['Ein Stromkreis mit vielen Widerständen', 'Strom fliesst ohne Widerstand', 'Eine Parallelschaltung mit 2 Lampen', 'Eine kaputte Sicherung'], ans: 1, exp: 'Beim Kurzschluss fliesst Strom ohne Widerstand. Das führt zu einem sehr grossen Strom — gefährlich!' },
+  { q: 'Wie berechnet man den Widerstand R?', opts: ['R = U + I', 'R = U · I', 'R = U / I', 'R = I / U'], ans: 2, exp: 'Das ohmsche Gesetz: R = U / I (Widerstand = Spannung geteilt durch Stromstärke). Einheit: Ohm (Ω).' },
+  { q: 'Was beschreibt die Knotenregel?', opts: ['Summe aller Spannungen in einer Masche', 'Einfliesende Ströme = Ausfliessende Ströme', 'Widerstand hängt von der Temperatur ab', 'Spannung teilt sich auf alle Widerstände auf'], ans: 1, exp: 'Kirchhoffs Knotenregel: An jedem Verzweigungspunkt gilt I = I₁ + I₂. Ladung geht nicht verloren.' },
+  { q: 'Ein Elektromotor wandelt ... um.', opts: ['Wärme in Bewegungsenergie', 'Elektrische Energie in Bewegungsenergie', 'Bewegungsenergie in elektrische Energie', 'Licht in elektrische Energie'], ans: 1, exp: 'Der Elektromotor nutzt die magnetische Wirkung des Stroms: elektrische Energie → Bewegungsenergie. Der Generator macht es umgekehrt.' },
+  { q: 'Batterie 4.5 V, Widerstand 9 Ω. Wie gross ist die Stromstärke?', opts: ['0.5 A', '40.5 A', '2.0 A', '4.5 A'], ans: 0, exp: 'I = U / R = 4.5 V / 9 Ω = 0.5 A.' },
+  { q: 'Wofür steht das Schaltzeichen "A im Kreis"?', opts: ['Voltmeter', 'Widerstand', 'Amperemeter', 'Schalter'], ans: 2, exp: 'A im Kreis = Amperemeter (misst Stromstärke). V im Kreis = Voltmeter (misst Spannung).' },
+  { q: 'Welche Aussage zur Parallelschaltung stimmt?', opts: ['Stromstärke ist überall gleich', 'Fällt eine Lampe aus, gehen alle aus', 'Spannung ist an jeder Lampe gleich gross', 'Je mehr Lampen, desto dunkler'], ans: 2, exp: 'In der Parallelschaltung gilt: U = U₁ = U₂. Jede Lampe hängt direkt an der gleichen Spannung.' }
+];
+
+var answered = 0;
+
+function buildQuiz() {
+  var container = document.getElementById('quiz-cards');
+  questions.forEach(function(q, i) {
+    var div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = 'qcard-' + i;
+    var optsHtml = q.opts.map(function(o, j) {
+      return '<button class="opt" onclick="answer(' + i + ',' + j + ')" id="opt-' + i + '-' + j + '">' + o + '</button>';
+    }).join('');
+    div.innerHTML = '<div class="q-text"><span class="q-num">' + (i+1) + '. </span>' + q.q + '</div><div class="options">' + optsHtml + '</div><div class="feedback" id="fb-' + i + '"></div>';
+    container.appendChild(div);
+  });
+}
+
+function answer(qi, oi) {
+  var q = questions[qi];
+  var allOpts = document.querySelectorAll('#qcard-' + qi + ' .opt');
+  allOpts.forEach(function(b){ b.disabled = true; });
+  var fb = document.getElementById('fb-' + qi);
+  fb.classList.add('show');
+  if (oi === q.ans) {
+    document.getElementById('opt-' + qi + '-' + oi).classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ Richtig! ' + q.exp;
+  } else {
+    document.getElementById('opt-' + qi + '-' + oi).classList.add('wrong');
+    document.getElementById('opt-' + qi + '-' + q.ans).classList.add('reveal');
+    fb.className = 'feedback show nok';
+    fb.textContent = '✗ Nicht ganz. ' + q.exp;
+  }
+  answered++;
+  document.getElementById('q-done').textContent = answered;
+  document.getElementById('q-progress').style.width = Math.round(answered / questions.length * 100) + '%';
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
